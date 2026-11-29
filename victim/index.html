@@ -523,6 +523,9 @@ body.v-warn .snd{bottom:58px}
 .sr.reset{transition:none}
 .ghostmsg{position:fixed;inset:0;z-index:62;display:grid;place-items:center;pointer-events:none;opacity:0;color:#fff;font-weight:700;font-size:clamp(26px,5vw,58px);letter-spacing:.08em;filter:blur(1.2px);text-shadow:0 0 3px #000,0 0 14px #000,0 0 28px rgba(0,0,0,.9);animation:gjit .12s steps(2) infinite}
 @keyframes gjit{50%{transform:translate(2px,-1px)}}
+.meetw{display:flex;justify-content:center;margin-top:110px}
+.meetbtn{display:inline-block;border:3px solid #fff;padding:18px clamp(36px,6vw,64px);font-size:clamp(20px,2.6vw,28px);font-weight:700;color:#fff;text-decoration:none;letter-spacing:.06em;background:#000;box-shadow:6px 6px 0 rgba(255,255,255,.12);transition:background .15s,color .15s,box-shadow .15s}
+.meetbtn:hover,.meetbtn:focus-visible{background:#fff;color:#000;box-shadow:6px 6px 0 var(--red)}
 @media(max-width:820px){
  .cards{grid-template-columns:minmax(0,1fr)}
  .gcard{height:190px}
@@ -600,7 +603,6 @@ body.gl .view.on,body.gl .top{transform:translateX(var(--gx,0));filter:contrast(
    <a class="folder" href="#characters"><div class="fold"></div><b>캐릭터</b><small>3조 A팀</small></a>
    <a class="folder" href="#map"><div class="fold"></div><svg class="fpin" viewBox="0 0 12 16" aria-hidden="true"><path d="M3 0h6v1h1v1h1v5h-1v2H9v2H8v2H7v2H5v-2H4v-2H3V9H2V7H1V2h1V1h1zM5 3v3h2V3z"/></svg><b>출몰 지도</b><small>WORLD · ■■시</small></a>
    <a class="folder" href="#classified"><div class="fold"></div><div class="tape" aria-hidden="true"></div><span class="stamp-r" style="right:6%;top:8%;font-size:16px">열람 제한</span><b>기밀문서</b><small>열람 제한</small></a>
-   <a class="folder myf" id="myFile" href="#files" target="_blank" rel="noopener"><div class="fold"></div><b>내 파일</b><small>시작하기</small></a>
   </div>
   <div class="foot"><span>열람 기록이 남습니다. · <a href="#title" style="color:inherit">▶ 타이틀 화면</a></span><span class="px">V.I.C.T.I.M / EST. 2073</span></div>
  </div>
@@ -705,6 +707,7 @@ body.gl .view.on,body.gl .top{transform:translateX(var(--gx,0));filter:contrast(
    </div>
   </section>
   <div class="nwrap nr" style="margin-top:90px"><button class="trace tr-check" aria-label="누군가 남긴 흔적" aria-expanded="false"><svg viewBox="0 0 64 40" aria-hidden="true"><path d="M14 22l9 9 24-24" fill="none" stroke="#e3121b" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><aside class="snote h-gamja" style="--rot:4deg"><span class="tape" aria-hidden="true"></span><p>도장 받기 전엔 쏘지 마라.<br>서류가 <span class="rp">총보다 무섭다.</span></p><span class=sig>— 2조 선배</span></aside></div>
+  <div class="meetw"><a class="meetbtn sr" id="myFile" href="#files" target="_blank" rel="noopener">만나러 가기</a></div>
   <div class="foot" style="margin-top:60px"><a href="#files" style="color:inherit">← 내부 문서로</a><span><svg class="ico r wi"><use href="#warn-i"/></svg> 접촉시 정신적 · 물리적 피해 주의 바람.</span></div>
  </div>
 </main>
@@ -2102,6 +2105,20 @@ body.gl .view.on,body.gl .top{transform:translateX(var(--gx,0));filter:contrast(
    if (ZETA_URL) setTimeout(close, 1400);
   });
  }
+
+ /* 세계관 글자: 스크롤하면 차례로 나타남 */
+ if (!calm.matches){
+  const SR = "#world .meta, #world h2, #world .lead, #world .big, #world .tl-hint, #world .tl-it, #world .cls p, #world li, #world .note, #world .cap, #world .plg p, #world .org-card p, #world .org-card dl, #world .foot";
+  document.querySelectorAll(SR).forEach(el => { if (!el.closest(".snote, .tl-bub, .gcard, .mbub")) el.classList.add("sr"); });
+  setInterval(() => {
+   let k = 0;
+   document.querySelectorAll("#world.on .sr:not(.sr-in):not(.sr-wait)").forEach(el => {
+    const r = el.getBoundingClientRect();
+    const atEnd = scrollY + innerHeight >= document.documentElement.scrollHeight - 4;
+    if ((r.top < innerHeight * .9 || (atEnd && r.top < innerHeight)) && r.bottom > 0){ el.classList.add("sr-wait"); setTimeout(() => { el.classList.add("sr-in"); el.classList.remove("sr-wait"); }, k++ * 120); }
+   });
+  }, 120);
+ } else document.querySelectorAll(".sr").forEach(el => el.classList.remove("sr"));
 
  /* 조준점 이동 */
  document.querySelectorAll(".vf .aim").forEach(a => {
