@@ -1488,11 +1488,12 @@ body.gl .view.on,body.gl .top{transform:translateX(var(--gx,0));filter:contrast(
   return () => { alive = false; b.remove(); };
  }
  /* 노이즈로 화면 넘기기 */
- function noiseWipe(atPeak){
+ function noiseWipe(atPeak, o){
+  o = o || {};
   const w = Math.ceil(innerWidth / 4), h = Math.ceil(innerHeight / 4);
   nz.width = w; nz.height = h;
   const img = cx.createImageData(w, h), dd = img.data;
-  const t0 = performance.now(), up = 300, hold = 90, down = 460;
+  const t0 = performance.now(), up = o.up || 300, hold = o.hold || 90, down = o.down || 460;
   let switched = false;
   sfxSwell(up / 1000, hold / 1000, down / 1000);
   nz.classList.add("on");
@@ -1515,33 +1516,14 @@ body.gl .view.on,body.gl .top{transform:translateX(var(--gx,0));filter:contrast(
   })(t0);
  }
  let firing = false;
- $("#ok").addEventListener("click", async () => {
+ $("#ok").addEventListener("click", () => {
   if (firing) return;
   audioStart();
   if (matchMedia("(prefers-reduced-motion: reduce)").matches){ toHub(); return; }
   firing = true;
-  const w = $("#warn");
-  const sn = document.createElement("div"); sn.className = "sniper";
-  sn.innerHTML = '<svg aria-hidden="true"><use href="#aim"/></svg><b>TARGET LOCKED</b>';
-  sn.style.left = innerWidth * .5 + "px"; sn.style.top = innerHeight * .4 + "px";
-  document.body.appendChild(sn);
-  await wait(20); sn.classList.add("on");
-  for (let i = 0; i < 2; i++){ aimTo(sn, rnd(.15, .85) * innerWidth, rnd(.12, .7) * innerHeight, 200); await wait(rnd(200, 240)); }
-  let np = neckPoint();
-  aimTo(sn, np.x + rnd(-30, 30), np.y + rnd(-24, 24), 220); await wait(230);
-  np = neckPoint(); aimTo(sn, np.x, np.y, 120); await wait(130);
-  sn.classList.add("lock"); [0, 70, 140].forEach(d => setTimeout(() => sfxBeep(1900, .04, .045), d)); await wait(300);
-  const fl = document.createElement("div"); fl.className = "flash"; document.body.appendChild(fl);
-  sfxShot();
-  fl.animate([{ opacity: .9 }, { opacity: 0 }], { duration: 120, fill: "forwards" });
-  burst(140, true); w.classList.add("shake");
-  const go = shatter(np.x, np.y);
-  sn.style.opacity = 0;
-  await wait(300);
-  const unblot = blackout(); sfxBlot();
-  await wait(420);
-  noiseWipe(() => { toHub(); go(); unblot(); });
-  setTimeout(() => { sn.remove(); fl.remove(); w.classList.remove("shake"); firing = false; }, 900);
+  // 화면 전체에 노이즈가 끼면서 넘어감
+  noiseWipe(() => toHub(), { up: 650, hold: 260, down: 800 });
+  setTimeout(() => { firing = false; }, 1800);
  });
 
  if (!seen && !location.hash) boot(); else route();
